@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Filter App</title>
+
+  <style>
+    body {
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont;
+      background: #0f0f0f;
+      color: white;
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      border-radius: 20px;
+      border: none;
+      background: #222;
+      color: white;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    canvas {
+      margin-top: 15px;
+      max-width: 90%;
+      border-radius: 15px;
+    }
+
+    input {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>✨ Mood Filter</h2>
+
+<input type="file" id="upload">
+
+<br>
+
+<button onclick="applyFilter('original')">원본</button>
+<button onclick="applyFilter('insta')">인스타</button>
+<button onclick="applyFilter('dreamy')">몽환</button>
+<button onclick="applyFilter('birthday')">생일</button>
+
+<br>
+<canvas id="canvas"></canvas>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let img = new Image();
+
+upload.onchange = function(e) {
+  const file = e.target.files[0];
+  img.src = URL.createObjectURL(file);
+
+  img.onload = () => {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0);
+  };
+};
+
+function applyFilter(type) {
+  ctx.drawImage(img, 0, 0);
+
+  let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let data = imageData.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i];
+    let g = data[i+1];
+    let b = data[i+2];
+
+    if (type === 'insta') {
+      r = r * 1.1;
+      b = b * 0.9;
+
+      r = (r - 128) * 1.2 + 128;
+      g = (g - 128) * 1.2 + 128;
+      b = (b - 128) * 1.2 + 128;
+    }
+
+    if (type === 'dreamy') {
+      r = r * 1.05 + 10;
+      g = g * 0.95;
+      b = b * 1.2 + 15;
+
+      let avg = (r + g + b) / 3;
+      r = avg + (r - avg) * 0.8;
+      g = avg + (g - avg) * 0.8;
+      b = avg + (b - avg) * 0.8;
+    }
+
+    data[i] = Math.min(255, r);
+    data[i+1] = Math.min(255, g);
+    data[i+2] = Math.min(255, b);
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+
+  // ✨ 생일 모드
+  if (type === 'birthday') {
+    ctx.globalAlpha = 0.25;
+    ctx.drawImage(canvas, 0, 0);
+    ctx.globalAlpha = 1.0;
+
+    ctx.font = "bold 35px Arial";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+
+    ctx.shadowColor = "rgba(0,0,0,0.5)";
+    ctx.shadowBlur = 10;
+
+    ctx.fillText(
+      "Happy Birthday longdragon",
+      canvas.width / 2,
+      canvas.height - 30
+    );
+  }
+}
+</script>
+
+</body>
+</html>
