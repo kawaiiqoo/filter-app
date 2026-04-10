@@ -59,6 +59,9 @@
 <canvas id="canvas"></canvas>
 
 <script>
+  let brightness = 1;
+let contrast = 1;
+let saturation = 1;
 const upload = document.getElementById("upload");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -119,7 +122,17 @@ function applyFilter(type) {
     ctx.globalAlpha = 0.25;
     ctx.drawImage(canvas, 0, 0);
     ctx.globalAlpha = 1.0;
+// 🔥 워터마크
+ctx.globalAlpha = 0.15;
+ctx.font = "30px serif";
 
+for (let y = 50; y < canvas.height; y += 80) {
+  for (let x = 30; x < canvas.width; x += 80) {
+    ctx.fillText("🔥", x, y);
+  }
+}
+
+ctx.globalAlpha = 1.0;
     ctx.font = "bold 35px Arial";
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
